@@ -50,7 +50,8 @@ textarea{resize:vertical;min-height:65px}button{cursor:pointer;border:1px solid 
 </section>
 <main id="studio"><section><h2 class="studio-heading">Make your issue.</h2>
 <p>Personalize four pages, then print them on one double-sided sheet. Free to use. Your photo stays in your browser.</p>
-<p><a href="sample-A3.pdf">View the example PDF</a> · <a href="#fold-guide">Get the free fold test</a></p><form id="editor">
+<p><a href="sample-A3.pdf">View the example PDF</a> · <a href="#fold-guide">Get the free fold test</a></p>
+<p id="sample-note">June and Ellis are a fictional example. <button type="button" id="start-own">Start with a blank issue</button></p><form id="editor">
 <label>Couple’s names<input name="names" maxlength="48" required value="June &amp; Ellis"></label>
 <label>Date and place<input name="dateline" maxlength="72" value="June 12, 2027 · Willow Hall"></label>
 <label>Cover photograph <small>(optional)</small><input id="photo" type="file" accept="image/*"></label>
@@ -76,6 +77,17 @@ const byId=id=>document.getElementById(id);
 const turnButton=byId('turn');
 turnButton.onclick=()=>{const open=byId('book').classList.toggle('opened');turnButton.setAttribute('aria-expanded',String(open));turnButton.textContent=open?'Close the paper ←':'Open the paper →'};
 const form=byId('editor'), labels=['Front','Story','Events','Back'];
+const sampleNote=byId('sample-note');
+byId('start-own').onclick=()=>{
+ for(const name of ['names','dateline','story','events','note'])form.elements[name].value='';
+ sampleNote.hidden=true;
+ active=1;render();form.elements.names.focus();
+};
+form.elements.names.placeholder='Your names';
+form.elements.dateline.placeholder='Date and venue';
+form.elements.story.placeholder='Where did you first meet? What do you still remember about that day?';
+form.elements.events.placeholder='Add a time and an event on each line.';
+form.elements.note.placeholder='Who helped you get here? What did they do that you still talk about?';
 const sizes={A3:[420,297],A4:[297,210],Letter:[279.4,215.9]};
 let active=1, photo='', photoVersion=0, proof=false;
 function element(tag,cls,value){const e=document.createElement(tag);if(cls)e.className=cls;if(value)e.textContent=value;return e}
@@ -105,7 +117,7 @@ function render(){
  const spreads=[[4,1],[2,3]].map(pair=>{const s=element('div','spread');s.append(...pair.map(n=>page(n,proof)));return s});byId('print').replaceChildren(...spreads)
 }
 labels.forEach((l,i)=>{const b=element('button','',l);b.type='button';b.onclick=()=>{active=i+1;render()};byId('tabs').append(b)});
-form.oninput=render;form.onsubmit=e=>e.preventDefault();
+form.oninput=()=>{sampleNote.hidden=true;render()};form.onsubmit=e=>e.preventDefault();
 byId('photo').onchange=async e=>{const token=++photoVersion,file=e.target.files[0];if(!file)return;const url=URL.createObjectURL(file);
  try{const img=new Image();img.src=url;await img.decode();if(token!==photoVersion)return;if(photo)URL.revokeObjectURL(photo);photo=url;byId('error').textContent='';render()}
  catch{if(token===photoVersion){byId('error').textContent='This image could not be opened. Try a JPEG or PNG.';e.target.value=''}}finally{if(photo!==url)URL.revokeObjectURL(url)}};
